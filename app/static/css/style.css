@@ -1,0 +1,4 @@
+/* Subtle clean styling enhancements */
+body {
+    -webkit-font-smoothing: antialiased;
+}

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Members Directory - CleanLib{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+    <div>
+        <h1 class="text-2xl font-bold text-slate-900">Library Members</h1>
+        <p class="text-xs text-slate-500 mt-0.5">Manage enrolled patrons and view borrowing status</p>
+    </div>
+    <button onclick="toggleModal('addMemberModal')" class="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 transition shadow-sm">
+        + Add Member
+    </button>
+</div>
+
+<div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+    <table class="w-full text-left border-collapse text-sm">
+        <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase text-xs font-semibold">
+                <th class="py-3.5 px-4">Member Name</th>
+                <th class="py-3.5 px-4">Contact Details</th>
+                <th class="py-3.5 px-4">Account Status</th>
+                <th class="py-3.5 px-4 text-center">Active Loans</th>
+                <th class="py-3.5 px-4">Enrolled Date</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+            {% for member in members %}
+            <tr class="hover:bg-slate-50/70 transition">
+                <td class="py-3.5 px-4 font-semibold text-slate-900">{{ member.name }}</td>
+                <td class="py-3.5 px-4">
+                    <div class="text-slate-800 text-xs font-mono">{{ member.email }}</div>
+                    <div class="text-slate-400 text-xs">{{ member.phone }}</div>
+                </td>
+                <td class="py-3.5 px-4">
+                    <span class="px-2 py-0.5 text-xs font-medium rounded-full {% if member.status == 'active' %}bg-emerald-50 text-emerald-700 border border-emerald-200{% else %}bg-slate-100 text-slate-600{% endif %}">
+                        {{ member.status | capitalize }}
+                    </span>
+                </td>
+                <td class="py-3.5 px-4 text-center font-medium text-slate-700">
+                    {{ member.active_loans }}
+                </td>
+                <td class="py-3.5 px-4 text-xs text-slate-500">{{ member.joined_at[:10] }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5" class="text-center py-8 text-slate-400 text-sm">No members enrolled yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Modal: Add Member -->
+<div id="addMemberModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl shadow-xl max-w-md w-full p-6 border border-slate-100">
+        <h3 class="text-lg font-bold text-slate-900 mb-4">Enroll New Member</h3>
+        <form action="{{ url_for('library.add_member') }}" method="POST" class="space-y-4">
+            <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Full Name</label>
+                <input type="text" name="name" required class="w-full px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Email Address</label>
+                <input type="email" name="email" required class="w-full px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Phone Number</label>
+                <input type="text" name="phone" required class="w-full px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="toggleModal('addMemberModal')" class="px-4 py-2 border rounded-lg text-sm text-slate-600 hover:bg-slate-50">Cancel</button>
+                <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700">Save Member</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

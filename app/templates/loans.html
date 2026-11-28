@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Circulation & Loans - CleanLib{% endblock %}
+
+{% block content %}
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+    <div>
+        <h1 class="text-2xl font-bold text-slate-900">Circulation Ledger</h1>
+        <p class="text-xs text-slate-500 mt-0.5">Track borrowed materials, due dates, and check-ins</p>
+    </div>
+    <div class="flex bg-slate-200 p-1 rounded-lg text-xs font-medium">
+        <a href="{{ url_for('library.loans', filter='all') }}" class="px-3 py-1.5 rounded-md transition {% if active_filter == 'all' %}bg-white text-indigo-700 shadow-sm font-semibold{% else %}text-slate-600 hover:text-slate-900{% endif %}">All</a>
+        <a href="{{ url_for('library.loans', filter='active') }}" class="px-3 py-1.5 rounded-md transition {% if active_filter == 'active' %}bg-white text-indigo-700 shadow-sm font-semibold{% else %}text-slate-600 hover:text-slate-900{% endif %}">Active</a>
+        <a href="{{ url_for('library.loans', filter='overdue') }}" class="px-3 py-1.5 rounded-md transition {% if active_filter == 'overdue' %}bg-white text-indigo-700 shadow-sm font-semibold{% else %}text-slate-600 hover:text-slate-900{% endif %}">Overdue</a>
+        <a href="{{ url_for('library.loans', filter='returned') }}" class="px-3 py-1.5 rounded-md transition {% if active_filter == 'returned' %}bg-white text-indigo-700 shadow-sm font-semibold{% else %}text-slate-600 hover:text-slate-900{% endif %}">Returned</a>
+    </div>
+</div>
+
+<div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+    <table class="w-full text-left border-collapse text-sm">
+        <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase text-xs font-semibold">
+                <th class="py-3.5 px-4">Loan ID</th>
+                <th class="py-3.5 px-4">Book Title</th>
+                <th class="py-3.5 px-4">Borrower</th>
+                <th class="py-3.5 px-4">Due Date</th>
+                <th class="py-3.5 px-4">Status</th>
+                <th class="py-3.5 px-4 text-right">Actions</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+            {% for loan in loans %}
+            <tr class="hover:bg-slate-50/70 transition">
+                <td class="py-3.5 px-4 text-xs font-mono text-slate-400">#{{ loan.id }}</td>
+                <td class="py-3.5 px-4 font-semibold text-slate-900">{{ loan.book_title }}</td>
+                <td class="py-3.5 px-4">
+                    <div class="font-medium text-slate-800 text-xs">{{ loan.member_name }}</div>
+                    <div class="text-slate-400 text-xs font-mono">{{ loan.member_email }}</div>
+                </td>
+                <td class="py-3.5 px-4 text-xs font-medium">
+                    <span class="{% if loan.is_overdue %}text-rose-600 font-bold{% else %}text-slate-600{% endif %}">
+                        {{ loan.due_date }}
+                    </span>
+                </td>
+                <td class="py-3.5 px-4">
+                    {% if loan.returned_at %}
+                        <span class="px-2 py-0.5 text-xs font-medium rounded-full bg-slate-100 text-slate-600">Returned</span>
+                    {% elif loan.is_overdue %}
+                        <span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-rose-100 text-rose-700 animate-pulse">Overdue</span>
+                    {% else %}
+                        <span class="px-2 py-0.5 text-xs font-medium rounded-full bg-amber-50 text-amber-700 border border-amber-200">Active Loan</span>
+                    {% endif %}
+                </td>
+                <td class="py-3.5 px-4 text-right">
+                    {% if not loan.returned_at %}
+                        <form action="{{ url_for('library.return_book', loan_id=loan.id) }}" method="POST" class="inline">
+                            <button type="submit" class="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-xs font-medium transition shadow-xs">
+                                Check In (Return)
+                            </button>
+                        </form>
+                    {% else %}
+                        <span class="text-xs text-slate-400 font-mono">{{ loan.returned_at[:10] }}</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6" class="text-center py-8 text-slate-400 text-sm">No circulation records match filter.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
